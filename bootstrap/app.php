@@ -16,7 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'secure' => \App\Http\Middleware\EnsureSecureSession::class,
             'admin' => \App\Http\Middleware\EnsureAdmin::class,
         ]);
-        $middleware->web(append: [\App\Http\Middleware\SecurityHeaders::class]);
+        $middleware->web(append: [\App\Http\Middleware\SecurityHeaders::class, \App\Http\Middleware\SetLocale::class]);
         // Detrás de un proxy inverso (Caddy en Docker): confiar en sus cabeceras para saber que la conexión es HTTPS y la IP real
         if ($proxies = env('TRUSTED_PROXIES')) {
             $middleware->trustProxies(at: $proxies === '*' ? '*' : array_map('trim', explode(',', $proxies)));

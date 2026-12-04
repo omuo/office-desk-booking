@@ -1,5 +1,6 @@
 // Escáner integrado: solo acepta QR de mesas de esta misma aplicación (/p/<token>).
 import QrScanner from 'qr-scanner';
+import { t } from './i18n';
 
 export async function initScanner(box) {
     const video = box.querySelector('video');
@@ -14,17 +15,17 @@ export async function initScanner(box) {
             const url = new URL(data);
             if (url.origin === location.origin && /^\/p\/[A-Za-z0-9]{32}$/.test(url.pathname)) {
                 scanner.stop();
-                status.textContent = 'Puesto encontrado';
+                status.textContent = t('Puesto encontrado');
                 location.href = url.href;
                 return;
             }
         } catch {}
-        status.textContent = 'Ese código no es de una mesa de la oficina';
+        status.textContent = t('Ese código no es de una mesa de la oficina');
     }, { preferredCamera: 'environment', highlightScanRegion: false, returnDetailedScanResult: true });
 
     try {
         await scanner.start();
-        status.textContent = 'Buscando un código QR…';
+        status.textContent = t('Buscando un código QR…');
     } catch {
         fail();
     }

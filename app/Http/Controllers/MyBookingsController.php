@@ -35,13 +35,13 @@ class MyBookingsController extends Controller
     {
         abort_unless($booking->user_id === $request->user()->id, 403);
         if ($booking->status !== Booking::CONFIRMED) {
-            return back()->with('error', 'Esa reserva ya no está activa.');
+            return back()->with('error', __('Esa reserva ya no está activa.'));
         }
         $now = Carbon::now(config('app.timezone'));
         $isToday = $booking->date->isSameDay($now);
 
         if ($booking->date->lt($now->copy()->startOfDay()) || ($isToday && $booking->end_hour <= $now->hour)) {
-            return back()->with('error', 'Esa reserva ya ha terminado.');
+            return back()->with('error', __('Esa reserva ya ha terminado.'));
         }
 
         $started = $isToday && $booking->start_hour <= $now->hour;
@@ -50,15 +50,15 @@ class MyBookingsController extends Controller
             $booking->update(['end_hour' => $now->hour + 1]);
             Audit::log('booking.shortened', $booking, ['end_hour' => $old], ['end_hour' => $booking->end_hour]);
 
-            return back()->with('status', "Reserva terminada a las {$booking->end_hour}:00. El puesto queda libre a partir de esa hora.");
+            return back()->with('status', __('Reserva terminada a las :hour:00. El puesto queda libre a partir de esa hora.', ['hour' => $booking->end_hour]));
         }
         if ($started) {
-            return back()->with('error', 'La reserva termina en esta misma hora; no hay nada que liberar.');
+            return back()->with('error', __('La reserva termina en esta misma hora; no hay nada que liberar.'));
         }
 
         $booking->update(['status' => Booking::CANCELLED, 'cancelled_at' => now()]);
         \App\Support\UserMail::queue($booking->user, new BookingMail($booking, 'cancelled'));
 
-        return back()->with('status', "Reserva del puesto {$booking->desk->code} cancelada.");
+        return back()->with('status', __('Reserva del puesto :code cancelada.', ['code' => $booking->desk->code]));
     }
 }

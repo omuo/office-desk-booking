@@ -4,7 +4,7 @@
 
 A web app for booking desks in an office: people look at the floor plan, pick a free desk and book it by the hour. Built for offices with shared desks ("hot desking") as well as fixed desks reserved for specific job profiles.
 
-Built with **Laravel 13**, **PHP 8.4**, **Tailwind CSS 4** and **MariaDB**, and ready to deploy with **Docker**. The user interface is currently in **Spanish** (translations are very welcome).
+Built with **Laravel 13**, **PHP 8.4**, **Tailwind CSS 4** and **MariaDB**, and ready to deploy with **Docker**. The interface is available in **English** and **Spanish**, with a language switcher (more languages are welcome).
 
 > 🤖 **Built with AI.** This app's code, tests and documentation were written with the help of [Claude](https://claude.ai) by Anthropic, under the direction and review of its author. As with any project, review the code before using it in your organization.
 
@@ -14,6 +14,8 @@ Built with **Laravel 13**, **PHP 8.4**, **Tailwind CSS 4** and **MariaDB**, and 
 
 ## Contents
 
+- [Screenshots](#screenshots)
+- [Languages](#languages)
 - [Features](#features)
 - [Architecture](#architecture)
 - [Run it locally](#run-it-locally)
@@ -28,6 +30,38 @@ Built with **Laravel 13**, **PHP 8.4**, **Tailwind CSS 4** and **MariaDB**, and 
 - [Contributing](#contributing)
 - [Security](#security)
 - [License](#license)
+
+## Screenshots
+
+> All screenshots use sample data and a demo floor plan.
+
+**Floor plan: pick a date, a time slot and a free desk**
+
+![Floor plan with free, booked and fixed desks](docs/screenshots/en/1-plan.png)
+
+<table>
+<tr>
+<td width="50%"><b>On a phone: list view</b><br><img src="docs/screenshots/en/2-mobile-list.png" alt="Desk list on a phone"></td>
+<td width="50%"><b>On a phone: my bookings</b><br><img src="docs/screenshots/en/3-mobile-bookings.png" alt="My bookings on a phone"></td>
+</tr>
+</table>
+
+**Administration: floor plan and desks**
+
+![Floor plan editor](docs/screenshots/en/4-admin-plan.png)
+
+**Administration: job profiles and their fixed desks**
+
+![Profile editor](docs/screenshots/en/5-admin-profile.png)
+
+## Languages
+
+The interface is translated with Laravel's JSON files. The Spanish text in the code is the key, and each language has its own file:
+
+- `lang/en.json`: texts in the views, controllers and emails.
+- `lang/js/en.json`: the few texts used by the JavaScript.
+
+Each person can switch language with the **ES / EN** switcher (the choice is saved in their account, and emails are sent in that language). Without a choice, the browser language is used. To add a language, copy both files (for example to `lang/fr.json` and `lang/js/fr.json`), translate the values and add the code to `SetLocale::SUPPORTED` in `app/Http/Middleware/SetLocale.php` and to the switcher in `resources/views/partials/lang.blade.php`.
 
 ## Features
 
@@ -213,7 +247,7 @@ All help is welcome: bug reports, ideas, translations, documentation or code. Re
 
 Some ideas you could help with:
 
-- Translating the interface (currently Spanish only).
+- Translating the interface into more languages (see [Languages](#languages)).
 - Better mobile design and accessibility.
 - Support for several floors or offices.
 - Sign-in with a company directory (LDAP, Entra ID, Google).

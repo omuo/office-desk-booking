@@ -22,6 +22,6 @@ class Recurrence extends Model
 
     public function getDaysLabelAttribute(): string
     {
-        return implode(' ', array_map(fn ($d) => self::DAYS[$d], $this->days()));
+        return implode(' ', array_map(fn ($d) => __(self::DAYS[$d]), $this->days()));
     }
 }

@@ -37,11 +37,11 @@ class Availability
             // Fijo de otro perfil: liberado + nadie de su perfil lo ha reservado ese día + pradera llena en la franja
             $profileBooked = $d->isFixed() && $dayBookings->contains(fn ($b) => $b->user?->profile_id === $d->profile_id);
             $note = match (true) {
-                ! $d->active => 'Puesto fuera de servicio.',
+                ! $d->active => __('Puesto fuera de servicio.'),
                 $own => null,
-                ! $released->has($d->id) => "Fijo de otro perfil. Se libera la víspera a las $openTime si nadie de su perfil lo reserva.",
-                $profileBooked => 'Fijo de otro perfil: alguien de su perfil lo ha reservado ese día.',
-                $praderaFree > 0 => 'Fijo liberado, pero queda sitio en la pradera. Reserva allí.',
+                ! $released->has($d->id) => __('Fijo de otro perfil. Se libera la víspera a las :time si nadie de su perfil lo reserva.', ['time' => $openTime]),
+                $profileBooked => __('Fijo de otro perfil: alguien de su perfil lo ha reservado ese día.'),
+                $praderaFree > 0 => __('Fijo liberado, pero queda sitio en la pradera. Reserva allí.'),
                 default => null,
             };
             $usable = $d->active && $note === null;

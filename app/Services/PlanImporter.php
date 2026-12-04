@@ -37,7 +37,7 @@ class PlanImporter
     public function desks(FloorPlan $plan, string $csv, bool $prune = false): array
     {
         if (! $plan->width || ! $plan->height) {
-            throw new RuntimeException('Primero hay que cargar el fondo del plano: sin él no se pueden situar los puestos.');
+            throw new RuntimeException(__('Primero hay que cargar el fondo del plano: sin él no se pueden situar los puestos.'));
         }
         $rows = $this->parse($csv);
         $W = (float) $plan->width;
@@ -51,10 +51,10 @@ class PlanImporter
                 $line = $n + 2;
                 $code = strtoupper(trim($r['codigo'] ?? ''));
                 if (! preg_match(Desk::CODE_PATTERN, $code)) {
-                    throw new RuntimeException("Línea $line: código de puesto no válido ($code).");
+                    throw new RuntimeException(__('Línea :line: código de puesto no válido (:code).', ['line' => $line, 'code' => $code]));
                 }
                 if (isset($codes[$code])) {
-                    throw new RuntimeException("Línea $line: el puesto $code está repetido.");
+                    throw new RuntimeException(__('Línea :line: el puesto :code está repetido.', ['line' => $line, 'code' => $code]));
                 }
                 $codes[$code] = true;
                 foreach (['x', 'y', 'w', 'h'] as $k) {
@@ -72,7 +72,7 @@ class PlanImporter
                 if ($profile !== '') {
                     $p = $profiles->first(fn ($p) => strcasecmp($p->label, $profile) === 0 || strcasecmp($p->code, $profile) === 0);
                     if (! $p) {
-                        throw new RuntimeException("Línea $line: no existe el perfil $profile.");
+                        throw new RuntimeException(__('Línea :line: no existe el perfil :profile.', ['line' => $line, 'profile' => $profile]));
                     }
                     $attrs += ['type' => Desk::FIXED, 'profile_id' => $p->id];
                 }
@@ -112,7 +112,7 @@ class PlanImporter
         $csv = preg_replace('/^\xEF\xBB\xBF/', '', $csv);   // BOM de Excel
         $lines = preg_split('/\r\n|\r|\n/', trim($csv));
         if (count($lines) < 2) {
-            throw new RuntimeException('El CSV está vacío.');
+            throw new RuntimeException(__('El CSV está vacío.'));
         }
         $sep = substr_count($lines[0], ';') >= substr_count($lines[0], ',') ? ';' : ',';
         $head = array_map(fn ($h) => strtolower(trim($h)), str_getcsv($lines[0], $sep, '"', ''));
@@ -122,7 +122,7 @@ class PlanImporter
             }
         }
         if (count($lines) > 1001) {
-            throw new RuntimeException('El CSV no puede tener más de 1000 puestos.');
+            throw new RuntimeException(__('El CSV no puede tener más de 1000 puestos.'));
         }
         $rows = [];
         foreach (array_slice($lines, 1) as $l) {

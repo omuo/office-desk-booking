@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -9,17 +9,18 @@
     <link rel="manifest" href="/manifest.webmanifest">
     <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/icons/icon-192.png">
-    <title>@yield('title', 'Reservar') · Reserva de puestos</title>
+    <title>@yield('title', __('Reservar')) · {{ __('Reserva de puestos') }}</title>
+    @include('partials.i18n-js')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-dvh">
 @php
     $u = auth()->user();
     $tabs = [
-        ['home', 'Reservar', 'desk', ['home', 'booking.*']],
-        ['bookings.mine', 'Mis reservas', 'calendar', ['bookings.*', 'recurrences.*']],
-        ['scan', 'Escanear', 'scan', ['scan', 'desk.*']],
-        ['account', 'Cuenta', 'user', ['account', 'password.change']],
+        ['home', __('Reservar'), 'desk', ['home', 'booking.*']],
+        ['bookings.mine', __('Mis reservas'), 'calendar', ['bookings.*', 'recurrences.*']],
+        ['scan', __('Escanear'), 'scan', ['scan', 'desk.*']],
+        ['account', __('Cuenta'), 'user', ['account', 'password.change']],
     ];
 @endphp
 
@@ -28,20 +29,23 @@
     <div class="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:h-16">
         <a href="{{ route('home') }}" class="flex items-center gap-2.5">
             @include('partials.logo', ['class' => 'h-8 w-8'])
-            <span class="font-sign text-lg font-bold tracking-tight">Reserva de puestos</span>
+            <span class="font-sign text-lg font-bold tracking-tight">{{ __('Reserva de puestos') }}</span>
         </a>
-        <nav class="hidden items-center gap-1 sm:flex" aria-label="Principal">
+        <nav class="hidden items-center gap-1 sm:flex" aria-label="{{ __('Principal') }}">
             @foreach (array_slice($tabs, 0, 2) as [$r, $txt, $ic, $act])
                 <a href="{{ route($r) }}" @if (request()->routeIs(...$act)) aria-current="page" @endif
                    class="rounded-xl px-3.5 py-2 text-sm font-semibold {{ request()->routeIs(...$act) ? 'bg-white text-ink shadow-sm ring-1 ring-slate-200' : 'text-slate-600 hover:text-ink' }}">{{ $txt }}</a>
             @endforeach
             @if ($u->isAdmin())
-                <a href="{{ route('admin.index') }}" class="rounded-xl px-3.5 py-2 text-sm font-semibold {{ request()->routeIs('admin.*') ? 'bg-white text-ink shadow-sm ring-1 ring-slate-200' : 'text-slate-600 hover:text-ink' }}">Administración</a>
+                <a href="{{ route('admin.index') }}" class="rounded-xl px-3.5 py-2 text-sm font-semibold {{ request()->routeIs('admin.*') ? 'bg-white text-ink shadow-sm ring-1 ring-slate-200' : 'text-slate-600 hover:text-ink' }}">{{ __('Administración') }}</a>
             @endif
         </nav>
-        <a href="{{ route('account') }}" class="flex items-center gap-2" aria-label="Tu cuenta">
+        <div class="flex items-center gap-3">
+        @include('partials.lang')
+        <a href="{{ route('account') }}" class="flex items-center gap-2" aria-label="{{ __('Tu cuenta') }}">
             <span class="tag">{{ $u->desk_label ?? $u->username }}</span>
         </a>
+        </div>
     </div>
 </header>
 
@@ -51,7 +55,7 @@
 </main>
 
 {{-- Barra inferior (móvil) --}}
-<nav class="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 backdrop-blur-md sm:hidden" aria-label="Principal">
+<nav class="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 backdrop-blur-md sm:hidden" aria-label="{{ __('Principal') }}">
     <ul class="mx-auto grid max-w-md grid-cols-4">
         @foreach ($tabs as [$r, $txt, $ic, $act])
             @php($on = request()->routeIs(...$act))

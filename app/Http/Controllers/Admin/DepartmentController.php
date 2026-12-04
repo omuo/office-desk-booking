@@ -20,7 +20,7 @@ class DepartmentController extends Controller
     {
         Department::create($this->validated($request) + ['active' => true]);
 
-        return redirect()->route('admin.departments.index')->with('status', 'Departamento creado.');
+        return redirect()->route('admin.departments.index')->with('status', __('Departamento creado.'));
     }
 
     public function edit(Department $department) { return view('admin.departments.form', compact('department')); }
@@ -29,17 +29,17 @@ class DepartmentController extends Controller
     {
         $department->update($this->validated($request, $department) + ['active' => $request->boolean('active')]);
 
-        return redirect()->route('admin.departments.index')->with('status', 'Departamento actualizado. Las etiquetas se actualizan solas.');
+        return redirect()->route('admin.departments.index')->with('status', __('Departamento actualizado. Las etiquetas se actualizan solas.'));
     }
 
     public function destroy(Department $department)
     {
         if ($department->users()->exists() || $department->profiles()->exists()) {
-            return back()->withErrors(['code' => 'No se puede borrar: tiene usuarios o perfiles. Desactívalo en su lugar.']);
+            return back()->withErrors(['code' => __('No se puede borrar: tiene usuarios o perfiles. Desactívalo en su lugar.')]);
         }
         $department->delete();
 
-        return redirect()->route('admin.departments.index')->with('status', 'Departamento borrado.');
+        return redirect()->route('admin.departments.index')->with('status', __('Departamento borrado.'));
     }
 
     private function validated(Request $request, ?Department $d = null): array
@@ -49,6 +49,6 @@ class DepartmentController extends Controller
         return $request->validate([
             'code' => ['required', 'regex:'.config('reservas.code_pattern'), Rule::unique('departments')->ignore($d)],
             'name' => ['required', 'string', 'max:100'],
-        ], ['code.regex' => 'El código debe tener de 2 a 6 letras o números.']);
+        ], ['code.regex' => __('El código debe tener de 2 a 6 letras o números.')]);
     }
 }

@@ -27,9 +27,8 @@ class BookingMail extends Mailable implements ShouldQueue
     public function envelope(): Envelope
     {
         $b = $this->booking->loadMissing('desk');
-        $subject = ['cancelled' => 'Reserva cancelada', 'released' => 'Reserva liberada por falta de check-in'][$this->kind] ?? 'Reserva confirmada';
-        $subject = $subject
-            .": puesto {$b->desk->code} · {$b->date->format('d/m/Y')} {$b->hours}";
+        $subject = ['cancelled' => __('Reserva cancelada'), 'released' => __('Reserva liberada por falta de check-in')][$this->kind] ?? __('Reserva confirmada');
+        $subject = __(':title: puesto :code · :date :hours', ['title' => $subject, 'code' => $b->desk->code, 'date' => $b->date->format('d/m/Y'), 'hours' => $b->hours]);
 
         return new Envelope(subject: $subject, cc: $this->ccAdmin ? [new Address(Setting::get('correo_admin'))] : []);
     }

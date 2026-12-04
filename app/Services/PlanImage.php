@@ -20,11 +20,11 @@ class PlanImage
         $src = $file instanceof UploadedFile ? $file->getRealPath() : $file;
         $info = @getimagesize($src);
         if (! $info || ! in_array($info[2], [IMAGETYPE_PNG, IMAGETYPE_JPEG], true)) {
-            throw new RuntimeException('La imagen debe ser PNG o JPG.');
+            throw new RuntimeException(__('La imagen debe ser PNG o JPG.'));
         }
         $img = $info[2] === IMAGETYPE_PNG ? imagecreatefrompng($src) : imagecreatefromjpeg($src);
         if (! $img) {
-            throw new RuntimeException('No se ha podido leer la imagen.');
+            throw new RuntimeException(__('No se ha podido leer la imagen.'));
         }
 
         [$w, $h] = [imagesx($img), imagesy($img)];

@@ -31,7 +31,7 @@ class ProfileController extends Controller
             $this->syncDesks($profile, $request->input('desks', []));
         });
 
-        return redirect()->route('admin.profiles.index')->with('status', 'Perfil creado.');
+        return redirect()->route('admin.profiles.index')->with('status', __('Perfil creado.'));
     }
 
     public function edit(Profile $profile)
@@ -43,27 +43,27 @@ class ProfileController extends Controller
     {
         $data = $this->validated($request, $profile);
         if ((int) $data['department_id'] !== $profile->department_id && $profile->users()->exists()) {
-            return back()->withInput()->withErrors(['department_id' => 'No se puede cambiar de departamento un perfil con usuarios asignados.']);
+            return back()->withInput()->withErrors(['department_id' => __('No se puede cambiar de departamento un perfil con usuarios asignados.')]);
         }
         DB::transaction(function () use ($profile, $data, $request) {
             $profile->update($data + ['active' => $request->boolean('active')]);
             $this->syncDesks($profile, $request->input('desks', []));
         });
 
-        return redirect()->route('admin.profiles.index')->with('status', 'Perfil actualizado.');
+        return redirect()->route('admin.profiles.index')->with('status', __('Perfil actualizado.'));
     }
 
     public function destroy(Profile $profile)
     {
         if ($profile->users()->exists()) {
-            return back()->withErrors(['code' => 'No se puede borrar: tiene usuarios asignados.']);
+            return back()->withErrors(['code' => __('No se puede borrar: tiene usuarios asignados.')]);
         }
         if ($profile->desks()->exists()) {
-            return back()->withErrors(['code' => 'No se puede borrar: tiene puestos fijos. Quítaselos primero (pasarán a la pradera).']);
+            return back()->withErrors(['code' => __('No se puede borrar: tiene puestos fijos. Quítaselos primero (pasarán a la pradera).')]);
         }
         $profile->delete();
 
-        return redirect()->route('admin.profiles.index')->with('status', 'Perfil borrado.');
+        return redirect()->route('admin.profiles.index')->with('status', __('Perfil borrado.'));
     }
 
     /** Puestos del plano actual para la rejilla de selección. */
@@ -104,6 +104,6 @@ class ProfileController extends Controller
             'color' => ['nullable', Rule::in(array_keys(Profile::PALETTE))],
             'desks' => ['array'],
             'desks.*' => ['integer', 'exists:desks,id'],
-        ], ['code.regex' => 'El código debe tener de 2 a 6 letras o números.', 'code.unique' => 'Ya existe ese código de perfil en el departamento.']);
+        ], ['code.regex' => __('El código debe tener de 2 a 6 letras o números.'), 'code.unique' => __('Ya existe ese código de perfil en el departamento.')]);
     }
 }

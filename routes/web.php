@@ -7,6 +7,8 @@ use App\Http\Controllers\Auth\TwoFactorController;
 use Illuminate\Support\Facades\Route;
 
 /* Invitados */
+Route::get('/idioma/{locale}', \App\Http\Controllers\LocaleController::class)->name('locale');
+
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'show'])->name('login');
     Route::post('/login', [LoginController::class, 'login'])->middleware('throttle:20,1');

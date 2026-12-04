@@ -18,7 +18,7 @@ class RecurrenceController extends Controller
     public function create(Request $request)
     {
         $desks = $this->svc->desksFor($request->user());
-        abort_if($desks->isEmpty(), 403, 'Las reservas recurrentes son para usuarios con puesto fijo.');
+        abort_if($desks->isEmpty(), 403, __('Las reservas recurrentes son para usuarios con puesto fijo.'));
 
         return view('booking.recurrence', [
             'desks' => $desks, 'open' => (int) Setting::get('horario_inicio'), 'close' => (int) Setting::get('horario_fin'),
@@ -33,7 +33,7 @@ class RecurrenceController extends Controller
             'dias' => ['required', 'array', 'min:1'], 'dias.*' => ['integer', 'between:1,7'],
             'desde_fecha' => ['required', 'date_format:Y-m-d'], 'hasta_fecha' => ['required', 'date_format:Y-m-d', 'after_or_equal:desde_fecha'],
             'desde' => ['required', 'integer'], 'hasta' => ['required', 'integer', 'gt:desde'],
-        ], ['dias.required' => 'Elige al menos un día de la semana.', 'hasta.gt' => 'La hora de fin debe ser posterior a la de inicio.']);
+        ], ['dias.required' => __('Elige al menos un día de la semana.'), 'hasta.gt' => __('La hora de fin debe ser posterior a la de inicio.')]);
 
         try {
             [$rec, $created, $skipped] = $this->svc->create($request->user(), Desk::findOrFail($data['desk_id']),
@@ -43,7 +43,7 @@ class RecurrenceController extends Controller
         }
         \App\Support\UserMail::queue($request->user(), new RecurrenceMail($rec, 'created', $created, $skipped));
 
-        return redirect()->route('bookings.mine')->with('status', "Serie creada: $created reservas.".(count($skipped) ? ' '.count($skipped).' días no se han podido reservar (te lo detallamos por correo).' : ''))
+        return redirect()->route('bookings.mine')->with('status', __('Serie creada: :n reservas.', ['n' => $created]).(count($skipped) ? ' '.__(':n días no se han podido reservar (te lo detallamos por correo).', ['n' => count($skipped)]) : ''))
             ->with('skipped', $skipped);
     }
 
@@ -51,11 +51,11 @@ class RecurrenceController extends Controller
     {
         abort_unless($recurrence->user_id === $request->user()->id, 403);
         if ($recurrence->cancelled_at) {
-            return back()->with('error', 'Esa serie ya estaba cancelada.');
+            return back()->with('error', __('Esa serie ya estaba cancelada.'));
         }
         $n = $this->svc->cancel($recurrence);
         \App\Support\UserMail::queue($request->user(), new RecurrenceMail($recurrence, 'cancelled', $n));
 
-        return back()->with('status', "Serie cancelada: $n reservas futuras anuladas.");
+        return back()->with('status', __('Serie cancelada: :n reservas futuras anuladas.', ['n' => $n]));
     }
 }

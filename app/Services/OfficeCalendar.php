@@ -14,11 +14,13 @@ class OfficeCalendar
     {
         $d = $date instanceof Carbon ? $date : Carbon::parse($date, config('app.timezone'));
         if (! in_array($d->dayOfWeekIso, $this->workdays(), true)) {
-            return 'la oficina no abre los '.$d->locale('es')->isoFormat('dddd').'s';
+            $day = $d->locale(app()->getLocale())->isoFormat('dddd');
+
+            return __('la oficina no abre los :days', ['days' => str_ends_with($day, 's') ? $day : $day.'s']);
         }
         $holiday = ClosedDay::whereDate('date', $d->toDateString())->value('name');
 
-        return $holiday ? "la oficina está cerrada ($holiday)" : null;
+        return $holiday ? __('la oficina está cerrada (:name)', ['name' => $holiday]) : null;
     }
 
     public function isOpen(string|Carbon $date): bool
