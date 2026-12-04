@@ -19,7 +19,7 @@ class FixedDesksReleasedMail extends Mailable implements ShouldQueue
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: 'Puestos fijos sin reservar el '.Carbon::parse($this->date)->format('d/m/Y').': liberados ('.count($this->desks).')');
+        return new Envelope(subject: __('Puestos fijos sin reservar el :date: liberados (:n)', ['date' => Carbon::parse($this->date)->format('d/m/Y'), 'n' => count($this->desks)]));
     }
 
     public function content(): Content

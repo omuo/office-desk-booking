@@ -59,7 +59,7 @@ class Desk extends Model
     public function isPradera(): bool { return $this->type === self::PRADERA; }
 
     /** Nombre del tipo para mostrar. */
-    public function getTypeNameAttribute(): string { return $this->isFixed() ? 'Fijo' : 'Pradera'; }
+    public function getTypeNameAttribute(): string { return $this->isFixed() ? __('Fijo') : __('Pradera'); }
 
     /**
      * Clave de orden natural: columna × 100 + fila (1A=101, 2A=201, 13C=1303). Los códigos que no siguen
@@ -89,7 +89,7 @@ class Desk extends Model
             return $this->name;
         }
 
-        return $this->isFixed() && $this->profile ? $this->profile->label : 'Pradera';
+        return $this->isFixed() && $this->profile ? $this->profile->label : __('Pradera');
     }
 
     /** ¿Puede este usuario reservarlo en condiciones normales (sin liberación)? */

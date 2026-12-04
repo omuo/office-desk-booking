@@ -30,7 +30,7 @@ class FloorPlanController extends Controller
         $request->validate([
             'image' => ['required', 'file', 'extensions:svg,png,jpg,jpeg', 'max:10240'],
             'name' => ['nullable', 'string', 'max:100'],
-        ], ['image.extensions' => 'El plano debe ser un SVG, PNG o JPG.', 'image.max' => 'El plano no puede superar 10 MB.']);
+        ], ['image.extensions' => __('El plano debe ser un SVG, PNG o JPG.'), 'image.max' => __('El plano no puede superar 10 MB.')]);
         $plan = FloorPlan::current() ?? FloorPlan::create(['name' => 'Planta', 'active' => true]);
         $file = $request->file('image');
 
@@ -41,7 +41,7 @@ class FloorPlanController extends Controller
                     $plan->update(['name' => $request->name]);
                 }
 
-                return back()->with('status', 'Plano actualizado. Los puestos conservan su posición relativa: revisa que encajen.');
+                return back()->with('status', __('Plano actualizado. Los puestos conservan su posición relativa: revisa que encajen.'));
             }
             $img = $images->store($file);
         } catch (RuntimeException $e) {
@@ -53,13 +53,13 @@ class FloorPlanController extends Controller
             Storage::disk('local')->delete($old);
         }
 
-        return back()->with('status', 'Plano actualizado. Los puestos conservan su posición relativa: revisa que encajen.');
+        return back()->with('status', __('Plano actualizado. Los puestos conservan su posición relativa: revisa que encajen.'));
     }
 
     /** Importar puestos desde CSV (codigo;x;y;w;h en unidades del plano). */
     public function importDesks(Request $request, PlanImporter $importer)
     {
-        $request->validate(['csv' => ['required', 'file', 'extensions:csv,txt', 'max:1024']], ['csv.extensions' => 'El archivo debe ser un CSV.']);
+        $request->validate(['csv' => ['required', 'file', 'extensions:csv,txt', 'max:1024']], ['csv.extensions' => __('El archivo debe ser un CSV.')]);
         try {
             $s = $importer->desks(FloorPlan::current() ?? FloorPlan::create(['name' => 'Planta', 'active' => true]), file_get_contents($request->file('csv')->getRealPath()), $request->boolean('prune'));
         } catch (RuntimeException $e) {
@@ -67,8 +67,9 @@ class FloorPlanController extends Controller
         }
         \App\Services\Audit::log('desks.imported', null, null, $s);
 
-        return back()->with('status', "Puestos importados: {$s['created']} nuevos y {$s['updated']} actualizados"
-            .($request->boolean('prune') ? ", {$s['removed']} borrados y {$s['deactivated']} desactivados por tener reservas" : '').'.');
+        return back()->with('status', $request->boolean('prune')
+            ? __('Puestos importados: :created nuevos, :updated actualizados, :removed borrados y :deactivated desactivados por tener reservas.', $s)
+            : __('Puestos importados: :created nuevos y :updated actualizados.', $s));
     }
 
     /** La imagen solo se sirve a usuarios con sesión completa (no es pública). */

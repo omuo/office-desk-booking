@@ -27,10 +27,10 @@ class CalendarController extends Controller
             'desde' => ['required', 'date_format:Y-m-d'],
             'hasta' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:desde'],
             'name' => ['required', 'string', 'max:100'],
-        ], ['name.required' => 'Indica el motivo (p. ej. Navidad o Fiesta local).']);
+        ], ['name.required' => __('Indica el motivo (p. ej. Navidad o Fiesta local).')]);
         $to = ($data['hasta'] ?? null) ?: $data['desde'];
         if (count(CarbonPeriod::create($data['desde'], $to)) > 31) {
-            return back()->withInput()->withErrors(['hasta' => 'Como máximo 31 días seguidos.']);
+            return back()->withInput()->withErrors(['hasta' => __('Como máximo 31 días seguidos.')]);
         }
 
         $added = 0;
@@ -49,13 +49,13 @@ class CalendarController extends Controller
             Audit::log('calendar.bookings_cancelled', null, null, ['desde' => $data['desde'], 'hasta' => $to, 'bookings' => $cancelled]);
         }
 
-        return back()->with('status', "$added días añadidos.".($cancelled ? " Se han cancelado $cancelled reservas de esos días y se ha avisado a sus usuarios." : ''));
+        return back()->with('status', __(':n días añadidos.', ['n' => $added]).($cancelled ? ' '.__('Se han cancelado :n reservas de esos días y se ha avisado a sus usuarios.', ['n' => $cancelled]) : ''));
     }
 
     public function destroy(ClosedDay $closedDay)
     {
         $closedDay->delete();
 
-        return back()->with('status', 'Día eliminado del calendario: vuelve a ser reservable.');
+        return back()->with('status', __('Día eliminado del calendario: vuelve a ser reservable.'));
     }
 }

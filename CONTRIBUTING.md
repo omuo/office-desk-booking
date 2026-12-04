@@ -40,7 +40,7 @@ Usa la plantilla **"Proponer una mejora"**. Cuenta qué problema resuelve y para
 ### Normas de estilo
 
 - PHP: sigue el estilo de Laravel (PSR-12). Puedes usar `vendor/bin/pint` para formatear.
-- La interfaz y los mensajes para el usuario van **en español**, con un tono claro y cercano. Si añades textos nuevos, piensa en que un día se traducirán.
+- Los textos para el usuario se escriben **en español** dentro de `__('...')` (o `t('...')` en JavaScript), con un tono claro y cercano. Añade su traducción al inglés en `lang/en.json` (o `lang/js/en.json`). Una prueba comprueba que los marcadores como `:name` coinciden.
 - Los comentarios del código pueden ir en español o en inglés.
 - Mensajes de *commit* breves, en imperativo: "Corrige el check-in en Safari", "Add English translation".
 - **Nunca** subas ficheros `.env`, contraseñas, claves ni datos reales de personas u oficinas. El plano incluido debe seguir siendo de ejemplo.
@@ -95,7 +95,7 @@ Use the **"Feature request"** template. Focus on the problem it solves and for w
 ### Style
 
 - PHP: follow Laravel's style (PSR-12). You can run `vendor/bin/pint` to format.
-- User-facing text is **in Spanish** for now, in a clear, friendly tone. Keep future translation in mind when adding strings.
+- User-facing text is written **in Spanish** inside `__('...')` (or `t('...')` in JavaScript), in a clear, friendly tone. Add the English translation to `lang/en.json` (or `lang/js/en.json`). A test checks that placeholders such as `:name` match.
 - Code comments may be in Spanish or English.
 - Short, imperative commit messages: "Fix check-in on Safari", "Añade traducción al inglés".
 - **Never** commit `.env` files, passwords, keys or real data about people or offices. The bundled floor plan must stay a sample.

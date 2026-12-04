@@ -50,8 +50,8 @@ class BookingController extends Controller
         return collect(range(0, 13))->map(function ($i) use ($d, $cal) {
             $day = $d->copy()->addDays($i);
 
-            return ['date' => $day->toDateString(), 'dow' => ucfirst(rtrim($day->locale('es')->isoFormat('ddd'), '.')),
-                'num' => $day->format('j'), 'month' => $day->locale('es')->isoFormat('MMM'), 'closed' => $cal->closedReason($day)];
+            return ['date' => $day->toDateString(), 'dow' => ucfirst(rtrim($day->locale(app()->getLocale())->isoFormat('ddd'), '.')),
+                'num' => $day->format('j'), 'month' => $day->locale(app()->getLocale())->isoFormat('MMM'), 'closed' => $cal->closedReason($day)];
         })->all();
     }
 
@@ -98,7 +98,7 @@ class BookingController extends Controller
     {
         $hold = BookingHold::with('desk.profile.department')->where('token', $token)->where('user_id', $request->user()->id)->first();
         if (! $hold || $hold->expires_at->isPast()) {
-            return redirect()->route('home')->with('error', 'La pre-reserva ha caducado. Vuelve a elegir el puesto.');
+            return redirect()->route('home')->with('error', __('La pre-reserva ha caducado. Vuelve a elegir el puesto.'));
         }
 
         return view('booking.confirm', ['hold' => $hold, 'seconds' => (int) now()->diffInSeconds($hold->expires_at, false)]);
@@ -115,7 +115,7 @@ class BookingController extends Controller
         \App\Support\UserMail::queue($booking->user, new \App\Mail\BookingMail($booking));
 
         return redirect()->route('home', ['fecha' => $booking->date->toDateString(), 'desde' => $booking->start_hour, 'hasta' => $booking->end_hour])
-            ->with('status', "Reserva confirmada: puesto {$booking->desk->code} el {$booking->date->format('d/m/Y')} de {$booking->hours}.");
+            ->with('status', __('Reserva confirmada: puesto :code el :date de :hours.', ['code' => $booking->desk->code, 'date' => $booking->date->format('d/m/Y'), 'hours' => $booking->hours]));
     }
 
     public function cancelHold(Request $request, string $token)
@@ -124,6 +124,6 @@ class BookingController extends Controller
         $this->bookings->releaseHold($request->user(), $token);
 
         return redirect()->route('home', $hold ? ['fecha' => $hold->date->toDateString(), 'desde' => $hold->start_hour, 'hasta' => $hold->end_hour] : [])
-            ->with('status', 'Pre-reserva cancelada.');
+            ->with('status', __('Pre-reserva cancelada.'));
     }
 }

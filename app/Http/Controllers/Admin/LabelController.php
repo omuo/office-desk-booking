@@ -30,6 +30,6 @@ class LabelController extends Controller
         $desk->forceFill(['qr_token' => Str::random(32)])->save();
         Audit::log('desk.qr_regenerated', $desk);
 
-        return redirect()->route('admin.plan', ['puesto' => $desk->id])->with('status', "Nuevo QR para el puesto {$desk->code}: imprime y sustituye su etiqueta.");
+        return redirect()->route('admin.plan', ['puesto' => $desk->id])->with('status', __('Nuevo QR para el puesto :code: imprime y sustituye su etiqueta.', ['code' => $desk->code]));
     }
 }

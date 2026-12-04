@@ -25,7 +25,7 @@ class PasswordResetController extends Controller
         Password::sendResetLink(['email' => Str::lower($request->input('email')), 'active' => true]);
 
         // Misma respuesta exista o no la cuenta.
-        return back()->with('status', 'Si el correo corresponde a una cuenta, recibirás un enlace para restablecer la contraseña.');
+        return back()->with('status', __('Si el correo corresponde a una cuenta, recibirás un enlace para restablecer la contraseña.'));
     }
 
     public function edit(Request $request, string $token)
@@ -55,7 +55,7 @@ class PasswordResetController extends Controller
         }
 
         return $status === Password::PASSWORD_RESET
-            ? redirect()->route('login')->with('status', 'Contraseña restablecida. Inicia sesión; se te pedirá el código de la app.')
-            : back()->withErrors(['email' => 'El enlace no es válido o ha caducado. Solicita uno nuevo.']);
+            ? redirect()->route('login')->with('status', __('Contraseña restablecida. Inicia sesión; se te pedirá el código de la app.'))
+            : back()->withErrors(['email' => __('El enlace no es válido o ha caducado. Solicita uno nuevo.')]);
     }
 }

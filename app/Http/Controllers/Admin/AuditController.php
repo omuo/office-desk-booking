@@ -42,8 +42,8 @@ class AuditController extends Controller
         $broken = Audit::verify();
 
         return back()->with($broken === null ? 'status' : 'warning', $broken === null
-            ? 'Cadena de auditoría íntegra: '.AuditLog::count().' registros verificados.'
-            : "¡Atención! La cadena está rota en el registro $broken.");
+            ? __('Cadena de auditoría íntegra: :n registros verificados.', ['n' => AuditLog::count()])
+            : __('¡Atención! La cadena está rota en el registro :id.', ['id' => $broken]));
     }
 
     /** @return array{0: Carbon, 1: Carbon} */

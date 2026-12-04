@@ -43,7 +43,7 @@ class TwoFactorController extends Controller
         if ($ts === null) {
             Audit::log('auth.2fa_setup_failed', result: 'fail');
             RateLimiter::hit('tfa-setup:'.$u->id, 60);
-            throw ValidationException::withMessages(['code' => 'El código no es correcto. Comprueba la hora del móvil y vuelve a intentarlo.']);
+            throw ValidationException::withMessages(['code' => __('El código no es correcto. Comprueba la hora del móvil y vuelve a intentarlo.')]);
         }
 
         [$plain, $hashes] = $this->tfa->generateRecoveryCodes();
@@ -104,7 +104,7 @@ class TwoFactorController extends Controller
         if (! $ok) {
             Audit::log('auth.2fa_failed', result: 'fail');
             RateLimiter::hit($key, 60);
-            throw ValidationException::withMessages(['code' => 'Código no válido.']);
+            throw ValidationException::withMessages(['code' => __('Código no válido.')]);
         }
 
         RateLimiter::clear($key);
@@ -119,7 +119,7 @@ class TwoFactorController extends Controller
         $redirect = redirect()->intended(route('home'));
 
         return $request->filled('recovery_code')
-            ? $redirect->with('warning', "Has usado un código de recuperación. Te quedan $left.")
+            ? $redirect->with('warning', __('Has usado un código de recuperación. Te quedan :n.', ['n' => $left]))
             : $redirect;
     }
 
@@ -128,7 +128,7 @@ class TwoFactorController extends Controller
         if (RateLimiter::tooManyAttempts($key, 5)) {
             Audit::log('auth.2fa_lockout', result: 'fail');
             $s = RateLimiter::availableIn($key);
-            throw ValidationException::withMessages(['code' => "Demasiados intentos. Espera $s segundos."]);
+            throw ValidationException::withMessages(['code' => __('Demasiados intentos. Espera :n segundos.', ['n' => $s])]);
         }
     }
 }

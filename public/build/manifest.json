@@ -3,6 +3,10 @@
     "file": "assets/fonts-C9MNnjVw.css",
     "src": "_fonts-C9MNnjVw.css"
   },
+  "_i18n-Dm2oGy5i.js": {
+    "file": "assets/i18n-Dm2oGy5i.js",
+    "name": "i18n"
+  },
   "_instrument-sans-400-normal-D1W7dsQl.woff": {
     "file": "assets/instrument-sans-400-normal-D1W7dsQl.woff",
     "src": "_instrument-sans-400-normal-D1W7dsQl.woff"
@@ -114,7 +118,7 @@
     "isDynamicEntry": true
   },
   "resources/css/app.css": {
-    "file": "assets/app-BxfFTzet.css",
+    "file": "assets/app-Bd4goxQ_.css",
     "name": "app",
     "names": [
       "app.css"
@@ -144,7 +148,7 @@
     ]
   },
   "resources/js/app.js": {
-    "file": "assets/app-V7MygVPR.js",
+    "file": "assets/app-p-n_4fNl.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
@@ -155,21 +159,23 @@
     ]
   },
   "resources/js/booking.js": {
-    "file": "assets/booking-CFoskxKH.js",
+    "file": "assets/booking-BgCmceio.js",
     "name": "booking",
     "src": "resources/js/booking.js",
     "isDynamicEntry": true,
     "imports": [
-      "_plan-svg-DEa_kZaI.js"
+      "_plan-svg-DEa_kZaI.js",
+      "_i18n-Dm2oGy5i.js"
     ]
   },
   "resources/js/plan-editor.js": {
-    "file": "assets/plan-editor-99gCg-eT.js",
+    "file": "assets/plan-editor-ChFvJj2M.js",
     "name": "plan-editor",
     "src": "resources/js/plan-editor.js",
     "isDynamicEntry": true,
     "imports": [
-      "_plan-svg-DEa_kZaI.js"
+      "_plan-svg-DEa_kZaI.js",
+      "_i18n-Dm2oGy5i.js"
     ]
   },
   "resources/js/print.js": {
@@ -179,12 +185,13 @@
     "isEntry": true
   },
   "resources/js/scanner.js": {
-    "file": "assets/scanner-oAH2yS6U.js",
+    "file": "assets/scanner-BTIdHUKz.js",
     "name": "scanner",
     "src": "resources/js/scanner.js",
     "isDynamicEntry": true,
     "imports": [
-      "resources/js/app.js"
+      "resources/js/app.js",
+      "_i18n-Dm2oGy5i.js"
     ],
     "dynamicImports": [
       "node_modules/qr-scanner/qr-scanner-worker.min.js"

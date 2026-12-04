@@ -17,13 +17,13 @@ class NewDeviceLogin extends Notification
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject('Nuevo inicio de sesión en Reserva de puestos')
-            ->greeting('Hola '.$notifiable->username.',')
-            ->line('Se ha iniciado sesión en tu cuenta desde un dispositivo o navegador nuevo.')
-            ->line('Fecha: '.now()->format('d/m/Y H:i'))
+            ->subject(__('Nuevo inicio de sesión en Reserva de puestos'))
+            ->greeting(__('Hola :name,', ['name' => $notifiable->username]))
+            ->line(__('Se ha iniciado sesión en tu cuenta desde un dispositivo o navegador nuevo.'))
+            ->line(__('Fecha: :date', ['date' => now()->format('d/m/Y H:i')]))
             ->line('IP: '.$this->ip)
-            ->line('Navegador: '.\Illuminate\Support\Str::limit($this->userAgent, 120))
-            ->line('Si no has sido tú, cambia tu contraseña y avisa al administrador.')
-            ->salutation('Reserva de puestos');
+            ->line(__('Navegador: :agent', ['agent' => \Illuminate\Support\Str::limit($this->userAgent, 120)]))
+            ->line(__('Si no has sido tú, cambia tu contraseña y avisa al administrador.'))
+            ->salutation(__('Reserva de puestos'));
     }
 }

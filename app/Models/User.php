@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Database\Factories\UserFactory;
+use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -10,7 +11,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use InvalidArgumentException;
 
-class User extends Authenticatable
+class User extends Authenticatable implements HasLocalePreference
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
@@ -20,6 +21,12 @@ class User extends Authenticatable
 
     protected $fillable = ['username', 'email', 'password', 'role', 'department_id', 'profile_id', 'active', 'must_change_password'];
     protected $hidden = ['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes'];
+
+    /** Idioma de sus correos y de la interfaz · Language for their emails and UI. */
+    public function preferredLocale(): string
+    {
+        return $this->locale ?: config('app.locale');
+    }
 
     protected function casts(): array
     {

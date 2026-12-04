@@ -32,12 +32,12 @@ class DeskController extends Controller
             'name' => ['nullable', 'string', 'max:30', 'regex:/^[A-Za-z0-9-]+$/'],
             'type' => ['required', Rule::in([Desk::FIXED, Desk::PRADERA])],
             'profile_id' => ['nullable', 'required_if:type,fijo', 'exists:profiles,id'],
-        ], ['code.unique' => 'Ya existe un puesto con ese código.', 'code.regex' => 'El código debe ser como 1A, 13C o 045.', 'profile_id.required_if' => 'Un puesto fijo necesita un perfil.',
-            'name.regex' => 'El nombre solo admite letras, números y guiones.']);
+        ], ['code.unique' => __('Ya existe un puesto con ese código.'), 'code.regex' => __('El código debe ser como 1A, 13C o 045.'), 'profile_id.required_if' => __('Un puesto fijo necesita un perfil.'),
+            'name.regex' => __('El nombre solo admite letras, números y guiones.')]);
         $data['code'] = strtoupper($data['code']);
         $desk->update($data + ['active' => $request->boolean('active')]);
 
-        return redirect()->route('admin.plan', ['puesto' => $desk->id])->with('status', "Puesto {$desk->code} guardado.");
+        return redirect()->route('admin.plan', ['puesto' => $desk->id])->with('status', __('Puesto :code guardado.', ['code' => $desk->code]));
     }
 
     /** Mover (arrastrar en el editor): JSON. */
@@ -52,12 +52,12 @@ class DeskController extends Controller
     public function destroy(Desk $desk)
     {
         if (\App\Models\Booking::where('desk_id', $desk->id)->exists()) {
-            return redirect()->route('admin.plan', ['puesto' => $desk->id])->withErrors(['code' => 'Este puesto tiene reservas: desactívalo en lugar de borrarlo.']);
+            return redirect()->route('admin.plan', ['puesto' => $desk->id])->withErrors(['code' => __('Este puesto tiene reservas: desactívalo en lugar de borrarlo.')]);
         }
         $code = $desk->code;
         $desk->delete();
 
-        return redirect()->route('admin.plan')->with('status', "Puesto $code borrado.");
+        return redirect()->route('admin.plan')->with('status', __('Puesto :code borrado.', ['code' => $code]));
     }
 
     /** Siguiente código libre para un puesto añadido a mano: N1, N2… (se cambia luego en el panel). */

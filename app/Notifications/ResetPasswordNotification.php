@@ -17,13 +17,13 @@ class ResetPasswordNotification extends Notification
         $mins = config('auth.passwords.users.expire');
 
         return (new MailMessage)
-            ->subject('Restablecer tu contraseña')
-            ->greeting('Hola '.$notifiable->username.',')
-            ->line('Hemos recibido una solicitud para restablecer tu contraseña.')
-            ->action('Restablecer contraseña', $url)
-            ->line("El enlace caduca en $mins minutos y solo se puede usar una vez.")
-            ->line('Tu doble factor seguirá activo: al entrar se te pedirá el código de la app.')
-            ->line('Si no lo has solicitado, ignora este correo.')
-            ->salutation('Reserva de puestos');
+            ->subject(__('Restablecer tu contraseña'))
+            ->greeting(__('Hola :name,', ['name' => $notifiable->username]))
+            ->line(__('Hemos recibido una solicitud para restablecer tu contraseña.'))
+            ->action(__('Restablecer contraseña'), $url)
+            ->line(__('El enlace caduca en :n minutos y solo se puede usar una vez.', ['n' => $mins]))
+            ->line(__('Tu doble factor seguirá activo: al entrar se te pedirá el código de la app.'))
+            ->line(__('Si no lo has solicitado, ignora este correo.'))
+            ->salutation(__('Reserva de puestos'));
     }
 }

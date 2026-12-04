@@ -30,10 +30,10 @@ class SvgSanitizer
     public static function clean(string $svg): array
     {
         if (strlen($svg) > self::MAX_BYTES) {
-            throw new RuntimeException('El SVG no puede superar 2 MB.');
+            throw new RuntimeException(__('El SVG no puede superar 2 MB.'));
         }
         if (preg_match('/<!DOCTYPE|<!ENTITY/i', $svg)) {
-            throw new RuntimeException('El SVG no puede llevar DOCTYPE ni entidades.');
+            throw new RuntimeException(__('El SVG no puede llevar DOCTYPE ni entidades.'));
         }
         $dom = new DOMDocument;
         $prev = libxml_use_internal_errors(true);
@@ -42,18 +42,18 @@ class SvgSanitizer
         libxml_use_internal_errors($prev);
         $root = $dom->documentElement;
         if (! $ok || ! $root || strtolower($root->localName) !== 'svg') {
-            throw new RuntimeException('El archivo no es un SVG válido.');
+            throw new RuntimeException(__('El archivo no es un SVG válido.'));
         }
 
         $vb = preg_split('/[\s,]+/', trim((string) $root->getAttribute('viewBox')));
         if (count($vb) !== 4 || ! is_numeric($vb[2]) || ! is_numeric($vb[3]) || $vb[2] <= 0 || $vb[3] <= 0) {
             $vb = [0, 0, (float) $root->getAttribute('width'), (float) $root->getAttribute('height')];
             if ($vb[2] <= 0 || $vb[3] <= 0) {
-                throw new RuntimeException('El SVG necesita un viewBox o unas medidas (width y height).');
+                throw new RuntimeException(__('El SVG necesita un viewBox o unas medidas (width y height).'));
             }
         }
         if ((float) $vb[0] !== 0.0 || (float) $vb[1] !== 0.0) {
-            throw new RuntimeException('El viewBox del SVG debe empezar en 0 0.');
+            throw new RuntimeException(__('El viewBox del SVG debe empezar en 0 0.'));
         }
 
         $out = new DOMDocument;

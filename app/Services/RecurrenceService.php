@@ -30,14 +30,14 @@ class RecurrenceService
     public function create(User $user, Desk $desk, array $weekdays, string $from, string $to, int $start, int $end): array
     {
         if (! $this->desksFor($user)->contains('id', $desk->id)) {
-            throw new BookingException('Solo puedes reservar de forma recurrente los puestos fijos de tu perfil.');
+            throw new BookingException(__('Solo puedes reservar de forma recurrente los puestos fijos de tu perfil.'));
         }
         // Valida horas y límites de fechas con las reglas generales
         // Los extremos del periodo pueden ser festivos o fin de semana: se validan horas y límites, y esos días se saltan después
         $this->bookings->window($from, $start, $end, checkCalendar: false);
         $this->bookings->window($to, $start, $end, checkCalendar: false);
         if (Carbon::parse($to)->lt(Carbon::parse($from))) {
-            throw new BookingException('La fecha final debe ser posterior a la inicial.');
+            throw new BookingException(__('La fecha final debe ser posterior a la inicial.'));
         }
 
         $rec = Recurrence::create(['user_id' => $user->id, 'desk_id' => $desk->id, 'weekdays' => implode(',', $weekdays),

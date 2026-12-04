@@ -37,11 +37,11 @@ class DeskScanController extends Controller
         $desk = Desk::where('qr_token', $token)->firstOrFail();
         $b = $this->checkin->bookingFor($request->user(), $desk);
         if (! $b) {
-            return back()->with('error', 'No tienes una reserva de este puesto en este momento.');
+            return back()->with('error', __('No tienes una reserva de este puesto en este momento.'));
         }
         $this->checkin->checkIn($b);
 
-        return back()->with('status', "Check-in hecho en el puesto {$desk->code}. ¡Buen día!");
+        return back()->with('status', __('Check-in hecho en el puesto :code. ¡Buen día!', ['code' => $desk->code]));
     }
 
     /** Reserva rápida: desde la hora actual hasta que el puesto o el usuario estén ocupados. */
@@ -50,7 +50,7 @@ class DeskScanController extends Controller
         $desk = Desk::where('qr_token', $token)->firstOrFail();
         $w = $this->quickWindow($desk, $request->user());
         if (! $w || isset($w['reason'])) {
-            return back()->with('error', $w['reason'] ?? 'Ahora mismo no se puede reservar este puesto.');
+            return back()->with('error', $w['reason'] ?? __('Ahora mismo no se puede reservar este puesto.'));
         }
         try {
             $hold = $this->bookings->hold($request->user(), $desk, $w['date'], $w['start'], $w['end']);
@@ -61,7 +61,7 @@ class DeskScanController extends Controller
         $this->checkin->checkIn($b);
         \App\Support\UserMail::queue($b->user, new \App\Mail\BookingMail($b));
 
-        return back()->with('status', "Reservado y con check-in: puesto {$desk->code} de {$b->hours}.");
+        return back()->with('status', __('Reservado y con check-in: puesto :code de :hours.', ['code' => $desk->code, 'hours' => $b->hours]));
     }
 
     private function quickWindow(Desk $desk, $user): ?array

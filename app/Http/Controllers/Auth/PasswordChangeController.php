@@ -29,7 +29,7 @@ class PasswordChangeController extends Controller
 
         Audit::log('auth.password_changed', $request->user());
 
-        return redirect()->route('home')->with('status', 'Contraseña actualizada.');
+        return redirect()->route('home')->with('status', __('Contraseña actualizada.'));
     }
 
     private function guard(Request $request)

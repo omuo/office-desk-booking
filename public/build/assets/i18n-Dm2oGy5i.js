@@ -1,0 +1,1 @@
+var e=null,t=()=>{if(e)return e;try{e=JSON.parse(document.getElementById(`i18n`)?.textContent||`{}`)}catch{e={}}return e};function n(e,n={}){let r=t()[e]||e;for(let[e,t]of Object.entries(n))r=r.replaceAll(`:`+e,String(t));return r}var r=()=>document.documentElement.lang||`es`;export{n,r as t};

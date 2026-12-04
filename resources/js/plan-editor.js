@@ -1,5 +1,6 @@
 // Editor del plano: arrastrar puestos, añadirlos con un clic y editar sus datos.
 import { PlanSvg } from './plan-svg';
+import { t } from './i18n';
 
 const csrf = () => document.querySelector('meta[name="csrf-token"]').content;
 
@@ -22,7 +23,7 @@ export function initPlanEditor(root) {
     });
     const render = (d) => {
         const g = plan.drawOne(d);
-        g.setAttribute('aria-label', `Puesto ${d.code} · ${d.label}`);
+        g.setAttribute('aria-label', `${t('Puesto :code', { code: d.code })} · ${d.label}`);
         g.style.cursor = mode === 'move' ? 'grab' : 'crosshair';
         return g;
     };
@@ -31,7 +32,7 @@ export function initPlanEditor(root) {
         mode = m;
         modeBtns.forEach((b) => b.className = 'rounded-md px-3 py-1.5 text-sm font-semibold ' + (b.dataset.mode === m ? 'bg-white text-brand-700 shadow-sm' : 'text-slate-600'));
         svg.style.cursor = m === 'add' ? 'crosshair' : 'default';
-        help.textContent = m === 'add' ? 'Haz clic en el plano donde quieras crear un puesto nuevo. Después cambia su código en el panel.' : 'Arrastra un puesto para moverlo. Haz clic en él para editar sus datos.';
+        help.textContent = m === 'add' ? t('Haz clic en el plano donde quieras crear un puesto nuevo. Después cambia su código en el panel.') : t('Arrastra un puesto para moverlo. Haz clic en él para editar sus datos.');
         desks.forEach(render);
     };
     modeBtns.forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode)));
@@ -95,7 +96,7 @@ export function initPlanEditor(root) {
             if (!moved) return select(d.id);
             send(`${root.dataset.baseUrl}/${d.id}/posicion`, 'PATCH', { x: +d.x.toFixed(3), y: +d.y.toFixed(3) })
                 .then((upd) => { desks.set(upd.id, upd); render(upd); })
-                .catch(() => { Object.assign(d, orig); render(d); alert('No se ha podido guardar la posición.'); });
+                .catch(() => { Object.assign(d, orig); render(d); alert(t('No se ha podido guardar la posición.')); });
         };
         svg.addEventListener('pointermove', onMove);
         svg.addEventListener('pointerup', onUp);
@@ -112,7 +113,7 @@ export function initPlanEditor(root) {
         const p = plan.toPct(e);
         send(root.dataset.storeUrl, 'POST', { x: +p.x.toFixed(3), y: +p.y.toFixed(3) })
             .then((d) => { desks.set(d.id, d); render(d); select(d.id); setMode('move'); })
-            .catch(() => alert('No se ha podido crear el puesto.'));
+            .catch(() => alert(t('No se ha podido crear el puesto.')));
     });
 
     // Zoom (100 %–400 %)

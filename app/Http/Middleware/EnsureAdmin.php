@@ -24,7 +24,7 @@ class EnsureAdmin
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
-            return redirect()->route('login')->with('status', 'La sesión de administración ha caducado por inactividad.');
+            return redirect()->route('login')->with('status', __('La sesión de administración ha caducado por inactividad.'));
         }
         $request->session()->put('admin_seen', time());
 

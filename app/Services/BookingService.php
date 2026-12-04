@@ -39,19 +39,19 @@ class BookingService
             return [$day->toDateString(), $start, $end];
         }
         if ($start < $open || $end > $close || $start >= $end) {
-            throw new BookingException(sprintf('El horario reservable es de %02d:00 a %02d:00.', $open, $close));
+            throw new BookingException(__('El horario reservable es de :from a :to.', ['from' => sprintf('%02d:00', $open), 'to' => sprintf('%02d:00', $close)]));
         }
         if ($day->lt($now->copy()->startOfDay())) {
-            throw new BookingException('No se puede reservar en días pasados.');
+            throw new BookingException(__('No se puede reservar en días pasados.'));
         }
         if ($day->isSameDay($now) && $end <= $now->hour) {
-            throw new BookingException('Esa franja ya ha terminado.');
+            throw new BookingException(__('Esa franja ya ha terminado.'));
         }
         if ($checkCalendar && ($reason = app(OfficeCalendar::class)->closedReason($day))) {
-            throw new BookingException('No se puede reservar ese día: '.$reason.'.');
+            throw new BookingException(__('No se puede reservar ese día: :reason.', ['reason' => $reason]));
         }
         if ($day->gt($now->copy()->addMonths((int) Setting::get('antelacion_meses'))->endOfDay())) {
-            throw new BookingException('Solo se puede reservar con '.Setting::get('antelacion_meses').' meses de antelación como máximo.');
+            throw new BookingException(__('Solo se puede reservar con :n meses de antelación como máximo.', ['n' => Setting::get('antelacion_meses')]));
         }
 
         return [$day->toDateString(), $start, $end];
@@ -92,19 +92,19 @@ class BookingService
     public function denyReason(Desk $desk, User $user, string $date, int $start, int $end): ?string
     {
         if (! $desk->active) {
-            return 'Ese puesto no está disponible.';
+            return __('Ese puesto no está disponible.');
         }
         if (! $desk->isFixed() || $desk->profile_id === $user->profile_id) {
             return null;
         }
         if (! $this->isReleased($desk, $date)) {
-            return 'Es un puesto fijo de otro perfil. Solo se libera la víspera a las '.Setting::get('liberacion_fijos_hora').' si nadie de su perfil lo ha reservado.';
+            return __('Es un puesto fijo de otro perfil. Solo se libera la víspera a las :time si nadie de su perfil lo ha reservado.', ['time' => Setting::get('liberacion_fijos_hora')]);
         }
         if ($this->profileHasBooking($desk, $date)) {
-            return 'Es un puesto fijo de otro perfil y alguien de ese perfil lo tiene reservado ese día.';
+            return __('Es un puesto fijo de otro perfil y alguien de ese perfil lo tiene reservado ese día.');
         }
         if ($this->freePraderaCount($user, $date, $start, $end) > 0) {
-            return 'Queda sitio en la pradera. Los fijos liberados solo se pueden reservar cuando la pradera está llena.';
+            return __('Queda sitio en la pradera. Los fijos liberados solo se pueden reservar cuando la pradera está llena.');
         }
 
         return null;
@@ -164,7 +164,7 @@ class BookingService
             $hold = BookingHold::where('token', $token)->where('user_id', $user->id)->lockForUpdate()->first();
             if (! $hold || $hold->expires_at->isPast()) {
                 $hold?->delete();
-                throw new BookingException('La pre-reserva ha caducado. Vuelve a elegir el puesto.');
+                throw new BookingException(__('La pre-reserva ha caducado. Vuelve a elegir el puesto.'));
             }
             $desk = Desk::whereKey($hold->desk_id)->lockForUpdate()->firstOrFail();
             $date = $hold->date->toDateString();
@@ -211,20 +211,20 @@ class BookingService
 
         $plan = FloorPlan::current();
         if (! $plan || $desk->floor_plan_id !== $plan->id) {
-            throw new BookingException('Ese puesto no pertenece al plano actual.');
+            throw new BookingException(__('Ese puesto no pertenece al plano actual.'));
         }
         if ($reason = $this->denyReason($desk, $user, $date, $start, $end)) {
             throw new BookingException($reason);
         }
         if (Booking::active()->where('desk_id', $desk->id)->overlapping($date, $start, $end)->exists()) {
-            throw new BookingException('Este puesto acaba de ser reservado por otra persona en esa franja.');
+            throw new BookingException(__('Este puesto acaba de ser reservado por otra persona en esa franja.'));
         }
         if (BookingHold::live()->where('desk_id', $desk->id)->where('user_id', '!=', $user->id)
             ->when($ignoreHold, fn ($q) => $q->where('id', '!=', $ignoreHold))->overlapping($date, $start, $end)->exists()) {
-            throw new BookingException('Otra persona está reservando este puesto ahora mismo. Prueba con otro o espera unos minutos.');
+            throw new BookingException(__('Otra persona está reservando este puesto ahora mismo. Prueba con otro o espera unos minutos.'));
         }
         if (Booking::active()->where('user_id', $user->id)->overlapping($date, $start, $end)->exists()) {
-            throw new BookingException('Ya tienes una reserva que se solapa con esa franja.');
+            throw new BookingException(__('Ya tienes una reserva que se solapa con esa franja.'));
         }
     }
 }

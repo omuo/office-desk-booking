@@ -51,10 +51,10 @@ class UserController extends Controller
         $data['active'] = $request->boolean('active');
 
         if ($user->is($request->user()) && (! $data['active'] || $data['role'] !== User::ROLE_ADMIN)) {
-            return back()->withInput()->withErrors(['role' => 'No puedes quitarte el rol de administrador ni desactivarte a ti mismo.']);
+            return back()->withInput()->withErrors(['role' => __('No puedes quitarte el rol de administrador ni desactivarte a ti mismo.')]);
         }
         if ($this->wouldLeaveNoAdmins($user, $data)) {
-            return back()->withInput()->withErrors(['role' => 'Debe quedar al menos un administrador activo.']);
+            return back()->withInput()->withErrors(['role' => __('Debe quedar al menos un administrador activo.')]);
         }
 
         $user->update($data);
@@ -62,12 +62,12 @@ class UserController extends Controller
             $this->closeSessions($user);
         }
 
-        return redirect()->route('admin.users.index')->with('status', "Usuario {$user->username} actualizado.");
+        return redirect()->route('admin.users.index')->with('status', __('Usuario :name actualizado.', ['name' => $user->username]));
     }
 
     public function resetPassword(Request $request, User $user)
     {
-        abort_if($user->is($request->user()), 403, 'Usa “Cambiar contraseña” para tu propia cuenta.');
+        abort_if($user->is($request->user()), 403, __('Usa “Cambiar contraseña” para tu propia cuenta.'));
         $password = $this->provisional();
         $user->forceFill(['password' => $password, 'must_change_password' => true])->save();
         $this->closeSessions($user);
@@ -83,7 +83,7 @@ class UserController extends Controller
         $this->closeSessions($user);
         Audit::log('admin.2fa_reset', $user);
 
-        return redirect()->route('admin.users.index')->with('status', "Doble factor de {$user->username} restablecido: lo activará de nuevo al entrar.");
+        return redirect()->route('admin.users.index')->with('status', __('Doble factor de :name restablecido: lo activará de nuevo al entrar.', ['name' => $user->username]));
     }
 
     /* ---------------------------------------------------------------- */
@@ -96,10 +96,10 @@ class UserController extends Controller
             'role' => ['required', Rule::in([User::ROLE_ADMIN, User::ROLE_USER])],
             'department_id' => ['required', 'exists:departments,id'],
             'profile_id' => ['nullable', 'exists:profiles,id'],
-        ], ['username.regex' => 'El usuario solo admite letras, números, punto, guion y guion bajo.']);
+        ], ['username.regex' => __('El usuario solo admite letras, números, punto, guion y guion bajo.')]);
 
         if (! empty($data['profile_id']) && (int) Profile::find($data['profile_id'])->department_id !== (int) $data['department_id']) {
-            throw \Illuminate\Validation\ValidationException::withMessages(['profile_id' => 'El perfil debe ser del mismo departamento que el usuario.']);
+            throw \Illuminate\Validation\ValidationException::withMessages(['profile_id' => __('El perfil debe ser del mismo departamento que el usuario.')]);
         }
         $data['username'] = Str::lower($data['username']);
         $data['email'] = filled($data['email'] ?? null) ? Str::lower($data['email']) : null;

@@ -25,9 +25,9 @@ class RecurrenceMail extends Mailable implements ShouldQueue
     public function envelope(): Envelope
     {
         $this->rec->loadMissing('desk');
-        $t = $this->kind === 'cancelled' ? 'Serie cancelada' : 'Reserva recurrente creada';
+        $t = $this->kind === 'cancelled' ? __('Serie cancelada') : __('Reserva recurrente creada');
 
-        return new Envelope(subject: "$t: puesto {$this->rec->desk->code}", cc: $this->ccAdmin ? [new Address(Setting::get('correo_admin'))] : []);
+        return new Envelope(subject: __(':title: puesto :code', ['title' => $t, 'code' => $this->rec->desk->code]), cc: $this->ccAdmin ? [new Address(Setting::get('correo_admin'))] : []);
     }
 
     public function content(): Content

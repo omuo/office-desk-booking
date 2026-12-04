@@ -1,5 +1,6 @@
 // Pantalla de reserva: plano, lista, ficha del puesto, refresco y cuenta atrás.
 import { PlanSvg } from './plan-svg';
+import { t, locale } from './i18n';
 
 // Aspecto de cada puesto en el plano según su estado (relleno claro + borde; "tuyo" en oscuro)
 const LOOK = {
@@ -10,17 +11,17 @@ const LOOK = {
     no_disponible: { fill: '#f1f5f9', stroke: '#cbd5e1', text: '#94a3b8' },
 };
 const STATE = {
-    libre: { text: 'Libre', dot: 'bg-free', badge: 'bg-free-50 text-free', marker: 'bg-free text-white hover:scale-125 cursor-pointer' },
-    mio: { text: 'Reservado por ti', dot: 'bg-brand-700', badge: 'bg-brand-50 text-brand-700', marker: 'bg-brand-700 text-white ring-brand-200 cursor-pointer' },
-    en_proceso: { text: 'Alguien lo está reservando', dot: 'bg-hold', badge: 'bg-hold-50 text-[#8a560b]', marker: 'bg-hold text-ink cursor-pointer' },
-    ocupado: { text: 'Ocupado', dot: 'bg-busy', badge: 'bg-busy-50 text-busy', marker: 'bg-busy text-white cursor-pointer' },
-    no_disponible: { text: 'No disponible para ti', dot: 'bg-slate-300', badge: 'bg-slate-100 text-slate-500', marker: 'bg-slate-300 text-slate-600 cursor-pointer' },
+    libre: { text: t('Libre'), dot: 'bg-free', badge: 'bg-free-50 text-free', marker: 'bg-free text-white hover:scale-125 cursor-pointer' },
+    mio: { text: t('Reservado por ti'), dot: 'bg-brand-700', badge: 'bg-brand-50 text-brand-700', marker: 'bg-brand-700 text-white ring-brand-200 cursor-pointer' },
+    en_proceso: { text: t('Alguien lo está reservando'), dot: 'bg-hold', badge: 'bg-hold-50 text-[#8a560b]', marker: 'bg-hold text-ink cursor-pointer' },
+    ocupado: { text: t('Ocupado'), dot: 'bg-busy', badge: 'bg-busy-50 text-busy', marker: 'bg-busy text-white cursor-pointer' },
+    no_disponible: { text: t('No disponible para ti'), dot: 'bg-slate-300', badge: 'bg-slate-100 text-slate-500', marker: 'bg-slate-300 text-slate-600 cursor-pointer' },
 };
 
 // "Otra fecha": calendario propio en un panel flotante. No se usa el selector nativo porque
 // Safari no lo abre desde un botón (showPicker() sobre un campo oculto no hace nada ni da error).
-const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
-const DIAS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+const MESES = Array.from({ length: 12 }, (_, i) => new Intl.DateTimeFormat(locale(), { month: 'long' }).format(new Date(2026, i, 1)));
+const DIAS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'].map((d) => t(d));
 const iso = (y, m, d) => `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
 
 function initDatePicker() {
@@ -33,9 +34,9 @@ function initDatePicker() {
     let view; // [año, mes] mostrado
 
     const reason = (date, dow) => {
-        if (date < min || date > max) return 'Fuera del plazo de reserva';
-        if (!workdays.includes(dow)) return 'La oficina no abre ese día';
-        if (closed[date]) return `Cerrado: ${closed[date]}`;
+        if (date < min || date > max) return t('Fuera del plazo de reserva');
+        if (!workdays.includes(dow)) return t('La oficina no abre ese día');
+        if (closed[date]) return t('Cerrado: :reason', { reason: closed[date] });
         return null;
     };
 
@@ -56,9 +57,9 @@ function initDatePicker() {
         }
         panel.innerHTML = `
             <div class="mb-2 flex items-center justify-between">
-                <button type="button" data-nav="-1" class="h-9 w-9 rounded-xl text-lg text-brand-700 hover:bg-brand-50 disabled:opacity-30" ${canPrev ? '' : 'disabled'} aria-label="Mes anterior">‹</button>
+                <button type="button" data-nav="-1" class="h-9 w-9 rounded-xl text-lg text-brand-700 hover:bg-brand-50 disabled:opacity-30" ${canPrev ? '' : 'disabled'} aria-label="${t('Mes anterior')}">‹</button>
                 <span class="text-sm font-semibold text-ink first-letter:uppercase">${MESES[m]} ${y}</span>
-                <button type="button" data-nav="1" class="h-9 w-9 rounded-xl text-lg text-brand-700 hover:bg-brand-50 disabled:opacity-30" ${canNext ? '' : 'disabled'} aria-label="Mes siguiente">›</button>
+                <button type="button" data-nav="1" class="h-9 w-9 rounded-xl text-lg text-brand-700 hover:bg-brand-50 disabled:opacity-30" ${canNext ? '' : 'disabled'} aria-label="${t('Mes siguiente')}">›</button>
             </div>
             <div class="grid grid-cols-7 gap-1 text-center text-xs text-slate-500">${DIAS.map((d) => `<span class="py-1">${d}</span>`).join('')}</div>
             <div class="grid grid-cols-7 gap-1 text-center">${cells}</div>`;
@@ -92,7 +93,7 @@ function initDatePicker() {
         view = [y, m - 1];
         panel = document.createElement('div');
         panel.setAttribute('role', 'dialog');
-        panel.setAttribute('aria-label', 'Elegir fecha');
+        panel.setAttribute('aria-label', t('Elegir fecha'));
         panel.className = 'fixed z-50 w-72 rounded-2xl bg-white p-3 shadow-lift ring-1 ring-slate-200';
         panel.addEventListener('click', (e) => {
             const nav = e.target.closest('[data-nav]');
@@ -167,15 +168,16 @@ export function initBooking() {
         S('code').textContent = d.code;
         S('label').textContent = d.label;
         S('state').className = `badge ${st.badge}`;
-        S('state').textContent = d.overflow && d.state === 'libre' ? 'Libre · fijo liberado' : st.text;
+        S('state').textContent = d.overflow && d.state === 'libre' ? t('Libre · fijo liberado') : st.text;
         S('note').textContent = d.overflow && d.state === 'libre'
-            ? 'Es un puesto fijo de otro perfil. Puedes reservarlo porque la pradera está llena en esta franja.'
+            ? t('Es un puesto fijo de otro perfil. Puedes reservarlo porque la pradera está llena en esta franja.')
             : (d.note || '');
         S('note').hidden = !S('note').textContent;
-        S('busy').textContent = d.busy.length ? `Reservas de ese día: ${d.busy.join(', ')} h` : 'Sin reservas ese día.';
+        S('busy').textContent = d.busy.length ? t('Reservas de ese día: :hours h', { hours: d.busy.join(', ') }) : t('Sin reservas ese día.');
         const cta = S('cta');
         cta.hidden = d.state !== 'libre';
-        cta.textContent = `Reservar de ${sheet.dataset.hours.replace('–', ' a ')}`;
+        const [hFrom, hTo] = sheet.dataset.hours.split('–');
+        cta.textContent = t('Reservar de :from a :to', { from: hFrom, to: hTo });
         backdrop.hidden = false;
         requestAnimationFrame(() => { backdrop.classList.add('opacity-100'); sheet.dataset.open = 'true'; });
         cta.hidden ? sheet.querySelector('[data-sheet-close]').focus() : cta.focus();
@@ -189,7 +191,7 @@ export function initBooking() {
     S('cta').addEventListener('click', () => {
         if (!current) return;
         S('cta').disabled = true;
-        S('cta').textContent = 'Apartando el puesto…';
+        S('cta').textContent = t('Apartando el puesto…');
         holdForm.desk_id.value = current.id;
         holdForm.submit();
     });
@@ -201,7 +203,7 @@ export function initBooking() {
     const plan = new PlanSvg(root.querySelector('svg'), (d) => {
         const lk = LOOK[d.state];
         return { ...lk, dash: d.released, stroke: d.released && d.color ? d.color : lk.stroke, width: d.released ? 2.2 : 1.5,
-            label: `Puesto ${d.code}${d.profile ? ', fijo ' + d.profile : ''}, ${STATE[d.state].text}` };
+            label: t('Puesto :code', { code: d.code }) + (d.profile ? ', ' + t('fijo :profile', { profile: d.profile }) : '') + ', ' + STATE[d.state].text };
     });
     plan.onPick = (id) => openSheet(desks.find((x) => x.id === id));
     const drawPlan = () => plan.draw(desks);
@@ -298,7 +300,7 @@ function initCountdown() {
         c.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
         if (bar) bar.style.width = `${(s / total) * 100}%`;
         if (s-- <= 0) {
-            c.closest('[data-countdown-box]').textContent = 'La pre-reserva ha caducado. Vuelve a elegir el puesto.';
+            c.closest('[data-countdown-box]').textContent = t('La pre-reserva ha caducado. Vuelve a elegir el puesto.');
             document.querySelector('form[action*="confirmar"] button').disabled = true;
             return;
         }

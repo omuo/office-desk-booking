@@ -32,7 +32,7 @@ class LoginController extends Controller
         if (RateLimiter::tooManyAttempts($short, 5) || RateLimiter::tooManyAttempts($long, 10)) {
             Audit::log('auth.lockout', result: 'fail', username: $username);
             $mins = (int) ceil(max(RateLimiter::availableIn($short), RateLimiter::availableIn($long)) / 60);
-            throw ValidationException::withMessages(['username' => "Demasiados intentos fallidos. Inténtalo de nuevo en $mins minuto(s)."]);
+            throw ValidationException::withMessages(['username' => __('Demasiados intentos fallidos. Inténtalo de nuevo en :n minuto(s).', ['n' => $mins])]);
         }
 
         // Tiempo de respuesta constante para no revelar si el usuario existe.
@@ -44,7 +44,7 @@ class LoginController extends Controller
             Audit::log('auth.login_failed', result: 'fail', username: $username);
             RateLimiter::hit($short, 60);
             RateLimiter::hit($long, 3600);
-            throw ValidationException::withMessages(['username' => 'Usuario o contraseña incorrectos.']);
+            throw ValidationException::withMessages(['username' => __('Usuario o contraseña incorrectos.')]);
         }
 
         RateLimiter::clear($short);
@@ -63,6 +63,6 @@ class LoginController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login')->with('status', 'Has cerrado la sesión.');
+        return redirect()->route('login')->with('status', __('Has cerrado la sesión.'));
     }
 }

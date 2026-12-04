@@ -4,7 +4,7 @@
 
 Aplicación web para reservar puestos de trabajo (escritorios) en una oficina: cada persona ve el plano, elige un puesto libre y lo reserva por horas. Pensada para oficinas con puestos compartidos ("hot desking") y puestos fijos asignados a perfiles concretos.
 
-Hecha con **Laravel 13**, **PHP 8.4**, **Tailwind CSS 4** y **MariaDB**, y lista para desplegar con **Docker**. La interfaz está en español.
+Hecha con **Laravel 13**, **PHP 8.4**, **Tailwind CSS 4** y **MariaDB**, y lista para desplegar con **Docker**. La interfaz está en **español** e **inglés**, con un selector de idioma (se aceptan más idiomas).
 
 > 🤖 **Hecha con inteligencia artificial.** El código, las pruebas y la documentación de esta aplicación se han escrito con ayuda de [Claude](https://claude.ai), de Anthropic, bajo la dirección y revisión de su autor. Revisa el código como harías con cualquier proyecto antes de usarlo en tu organización.
 
@@ -14,6 +14,8 @@ Hecha con **Laravel 13**, **PHP 8.4**, **Tailwind CSS 4** y **MariaDB**, y lista
 
 ## Índice
 
+- [Capturas](#capturas)
+- [Idiomas](#idiomas)
 - [Qué hace](#qué-hace)
 - [Cómo funciona](#cómo-funciona)
 - [Probarla en tu ordenador](#probarla-en-tu-ordenador)
@@ -27,6 +29,38 @@ Hecha con **Laravel 13**, **PHP 8.4**, **Tailwind CSS 4** y **MariaDB**, y lista
 - [Contribuir](#contribuir)
 - [Seguridad](#seguridad)
 - [Licencia](#licencia)
+
+## Capturas
+
+> Todas las capturas usan datos de ejemplo y un plano de demostración.
+
+**Plano: elige día, franja horaria y un puesto libre**
+
+![Plano con puestos libres, ocupados y fijos](docs/screenshots/es/1-plan.png)
+
+<table>
+<tr>
+<td width="50%"><b>En el móvil: vista de lista</b><br><img src="docs/screenshots/es/2-mobile-list.png" alt="Lista de puestos en el móvil"></td>
+<td width="50%"><b>En el móvil: mis reservas</b><br><img src="docs/screenshots/es/3-mobile-bookings.png" alt="Mis reservas en el móvil"></td>
+</tr>
+</table>
+
+**Administración: plano y puestos**
+
+![Editor del plano](docs/screenshots/es/4-admin-plan.png)
+
+**Administración: perfiles y sus puestos fijos**
+
+![Editor de perfiles](docs/screenshots/es/5-admin-profile.png)
+
+## Idiomas
+
+La interfaz se traduce con los ficheros JSON de Laravel. El texto en español del código es la clave, y cada idioma tiene su fichero:
+
+- `lang/en.json`: textos de las vistas, los controladores y los correos.
+- `lang/js/en.json`: los pocos textos que usa el JavaScript.
+
+Cada persona puede cambiar de idioma con el selector **ES / EN** (se guarda en su cuenta y los correos le llegan en ese idioma). Si no ha elegido, se usa el idioma del navegador. Para añadir un idioma, copia los dos ficheros (por ejemplo a `lang/fr.json` y `lang/js/fr.json`), traduce los valores y añade el código a `SetLocale::SUPPORTED` en `app/Http/Middleware/SetLocale.php` y al selector en `resources/views/partials/lang.blade.php`.
 
 ## Qué hace
 
@@ -197,7 +231,7 @@ Este proyecto se ha desarrollado con [Claude](https://claude.ai), un asistente d
 
 Algunas ideas en las que se puede ayudar:
 
-- Traducir la interfaz a otros idiomas (ahora solo está en español).
+- Traducir la interfaz a más idiomas (mira [Idiomas](#idiomas)).
 - Mejorar el diseño en móvil y la accesibilidad.
 - Soporte para varias plantas u oficinas.
 - Inicio de sesión con el directorio de la empresa (LDAP, Entra ID, Google).
