@@ -1,0 +1,46 @@
+# Ejecuta las pruebas en cada push y pull request · Runs the test suite on every push and pull request
+name: Pruebas · Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    services:
+      mariadb:
+        image: mariadb:11.8
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: testing
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=10s --health-timeout=5s --health-retries=10
+    env:
+      DB_CONNECTION: mariadb
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: testing
+      DB_USERNAME: root
+      DB_PASSWORD: root
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: pdo_mysql, gd, intl, zip, bcmath, exif
+          coverage: none
+      - name: Instalar dependencias · Install dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist
+      - name: Preparar entorno · Prepare environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+      - name: Pruebas · Tests
+        run: php artisan test

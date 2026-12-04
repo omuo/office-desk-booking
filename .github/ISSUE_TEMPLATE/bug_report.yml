@@ -1,0 +1,54 @@
+name: 🐞 Informar de un error · Bug report
+description: Algo no funciona como debería. · Something isn't working as expected.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Gracias por avisar. Puedes escribir en español o en inglés. **No incluyas datos personales** (nombres, correos, contraseñas).
+        Thanks for reporting! You can write in Spanish or English. **Don't include personal data** (names, emails, passwords).
+  - type: textarea
+    id: what
+    attributes:
+      label: ¿Qué ha pasado? · What happened?
+      description: Describe el problema. · Describe the problem.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Pasos para reproducirlo · Steps to reproduce
+      placeholder: |
+        1. Entra en… / Go to…
+        2. Pulsa… / Click…
+        3. Aparece… / See…
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: ¿Qué esperabas? · What did you expect?
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: ¿Dónde? · Where?
+      multiple: true
+      options:
+        - Ordenador · Desktop
+        - Móvil · Phone
+        - Tableta · Tablet
+        - Panel de administración · Admin panel
+        - Instalación / Docker · Installation / Docker
+  - type: input
+    id: browser
+    attributes:
+      label: Navegador y sistema · Browser and OS
+      placeholder: Chrome 131 en Android 15 · Safari en iOS 18
+  - type: textarea
+    id: extra
+    attributes:
+      label: Capturas o registros · Screenshots or logs
+      description: Arrastra aquí imágenes o pega los registros. · Drag images here or paste logs.
+      render: text

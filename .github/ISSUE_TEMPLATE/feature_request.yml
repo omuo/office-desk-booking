@@ -1,0 +1,31 @@
+name: 💡 Proponer una mejora · Feature request
+description: Una idea para mejorar la aplicación. · An idea to improve the app.
+labels: ["mejora · enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Puedes escribir en español o en inglés. · You can write in Spanish or English.
+  - type: textarea
+    id: problem
+    attributes:
+      label: ¿Qué problema resuelve? · What problem does it solve?
+      description: Cuéntanos la situación y a quién afecta. · Describe the situation and who it affects.
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: ¿Qué propones? · What do you propose?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternativas que has pensado · Alternatives considered
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Colaboración · Contributing
+      options:
+        - label: Me gustaría implementarlo yo · I'd like to implement it myself

@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 🔒 Fallo de seguridad · Security vulnerability
+    url: https://github.com/omuo/office-desk-booking/security/advisories/new
+    about: No abras una incidencia pública. Avísanos en privado. · Please report it privately, not as a public issue.

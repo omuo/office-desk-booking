@@ -1,0 +1,17 @@
+# Proxy inverso. SITE_ADDRESS (en el .env):
+#   reservas.midominio.es → certificado de Let's Encrypt automático y redirección de http a https
+#   203.0.113.10          → https con certificado propio de Caddy (aviso en el navegador), mientras no hay dominio
+#   :80                   → solo http (únicamente para pruebas en red local)
+{
+	email {$ACME_EMAIL:admin@example.com}
+}
+
+{$SITE_ADDRESS::80} {
+	encode zstd gzip
+	reverse_proxy web:80
+	header -Server
+	log {
+		output stdout
+		format console
+	}
+}
